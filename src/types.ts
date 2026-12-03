@@ -22,6 +22,7 @@ export interface FamilyMemberProfile {
   relationship?: string;
   avatarColor: string; // tailwind color class or hex
   avatarIcon: string; // Lucide icon identifier
+  avatarUrl?: string; // Optional uploaded profile photo (compressed data URL)
   preferredUnit: WeightUnit;
   heightCm?: number; // For BMI calculation
   startingWeightLbs: number;

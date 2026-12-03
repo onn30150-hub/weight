@@ -449,6 +449,8 @@ export default function App() {
                       <div className="relative shrink-0">
                         <AvatarIcon
                           iconName={activeProfile.avatarIcon}
+                          avatarUrl={activeProfile.avatarUrl}
+                          alt={activeProfile.name}
                           colorClass={activeProfile.avatarColor}
                           className="w-12 h-12 sm:w-14 sm:h-14"
                           size={24}

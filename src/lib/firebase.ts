@@ -8,6 +8,7 @@ import {
   onSnapshot,
   writeBatch,
   getDocs,
+  deleteField,
   Firestore,
   Unsubscribe
 } from 'firebase/firestore';
@@ -69,6 +70,7 @@ export function subscribeToProfiles(
           relationship: data.relationship,
           avatarColor: data.avatarColor || 'bg-emerald-600',
           avatarIcon: data.avatarIcon || 'User',
+          avatarUrl: typeof data.avatarUrl === 'string' && data.avatarUrl.length > 0 ? data.avatarUrl : undefined,
           preferredUnit: data.preferredUnit || 'lbs',
           heightCm: data.heightCm,
           startingWeightLbs: Number(data.startingWeightLbs ?? 150),
@@ -140,7 +142,11 @@ export function subscribeToEntries(
 export async function saveProfileToFirestore(profile: FamilyMemberProfile): Promise<void> {
   if (!db) return;
   const docRef = doc(db, PROFILES_COLLECTION, profile.id);
-  await setDoc(docRef, sanitizeDoc(profile), { merge: true });
+  const payload = sanitizeDoc(profile);
+  if (!profile.avatarUrl) {
+    payload.avatarUrl = deleteField();
+  }
+  await setDoc(docRef, payload, { merge: true });
 }
 
 /**

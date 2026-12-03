@@ -100,6 +100,8 @@ export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
                 <div className="relative shrink-0 mb-1">
                   <AvatarIcon
                     iconName={prof.avatarIcon}
+                    avatarUrl={prof.avatarUrl}
+                    alt={prof.name}
                     colorClass={prof.avatarColor}
                     className="w-8 h-8 xl:w-9 xl:h-9"
                     size={16}
@@ -244,6 +246,8 @@ export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
                 <div className="relative shrink-0">
                   <AvatarIcon
                     iconName={prof.avatarIcon}
+                    avatarUrl={prof.avatarUrl}
+                    alt={prof.name}
                     colorClass={prof.avatarColor}
                     className="w-9 h-9"
                     size={16}

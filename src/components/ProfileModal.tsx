@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, Check, Trash2, User, UserPlus, 
-  Sparkles, Ruler 
+  Camera, Upload 
 } from 'lucide-react';
 import { FamilyMemberProfile, WeightUnit } from '../types';
 import { AVAILABLE_COLORS, AVAILABLE_ICONS, AvatarIcon } from './AvatarIcon';
-import { convertWeight, kgToLbs, lbsToKg } from '../utils/calculations';
+import { convertWeight, kgToLbs } from '../utils/calculations';
+import { processAvatarImage } from '../utils/avatarImage';
 import { ModernScale } from './ModernScale';
 
 interface ProfileModalProps {
@@ -36,6 +37,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [name, setName] = useState('');
   const [avatarColor, setAvatarColor] = useState('bg-emerald-600');
   const [avatarIcon, setAvatarIcon] = useState('User');
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+  const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [startingWeightStr, setStartingWeightStr] = useState('180');
   const [heightCmStr, setHeightCmStr] = useState('175');
   const [currentWeightStr, setCurrentWeightStr] = useState('');
@@ -46,11 +51,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     if (isOpen) {
       const today = new Date().toISOString().split('T')[0];
       setCurrentDateStr(today);
+      setPhotoError(null);
+      setIsProcessingPhoto(false);
 
       if (editingProfile) {
         setName(editingProfile.name);
         setAvatarColor(editingProfile.avatarColor);
         setAvatarIcon(editingProfile.avatarIcon);
+        setAvatarUrl(editingProfile.avatarUrl);
         const startDisp = convertWeight(editingProfile.startingWeightLbs, unit);
         setStartingWeightStr(Number(startDisp.toFixed(2)).toString());
         setHeightCmStr(editingProfile.heightCm ? String(editingProfile.heightCm) : '175');
@@ -64,6 +72,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         setName('');
         setAvatarColor(AVAILABLE_COLORS[Math.floor(Math.random() * AVAILABLE_COLORS.length)].bgClass);
         setAvatarIcon('Heart');
+        setAvatarUrl(undefined);
         const defaultWeight = unit === 'lbs' ? '180' : '82';
         setStartingWeightStr(defaultWeight);
         setCurrentWeightStr(defaultWeight);
@@ -72,6 +81,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       }
     }
   }, [isOpen, editingProfile, currentWeightLbs, unit]);
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setPhotoError(null);
+    setIsProcessingPhoto(true);
+    try {
+      const processedUrl = await processAvatarImage(file);
+      setAvatarUrl(processedUrl);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Failed to process image.');
+    } finally {
+      setIsProcessingPhoto(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -97,6 +123,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       name: name.trim(),
       avatarColor,
       avatarIcon,
+      avatarUrl,
       preferredUnit: unit,
       heightCm: !isNaN(heightVal) && heightVal > 0 ? heightVal : undefined,
       startingWeightLbs: Number(startingWeightLbs.toFixed(4)),
@@ -146,34 +173,101 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           
           {/* Avatar Preview & Name Input */}
-          <div className="flex items-center gap-3">
-            <AvatarIcon
-              iconName={avatarIcon}
-              colorClass={avatarColor}
-              className="w-12 h-12"
-              size={20}
-            />
-            <div className="grow">
-              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Name
-              </label>
+          <div className="flex items-start gap-3.5">
+            <div className="relative shrink-0">
+              <button
+                id="btn-avatar-preview-upload"
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={isProcessingPhoto}
+                title="Upload profile picture"
+                className="relative group rounded-full focus:outline-hidden focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+              >
+                <AvatarIcon
+                  iconName={avatarIcon}
+                  avatarUrl={avatarUrl}
+                  alt={name || 'Profile preview'}
+                  colorClass={avatarColor}
+                  className="w-14 h-14"
+                  size={24}
+                />
+                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-slate-900 dark:bg-emerald-600 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                  <Camera className="w-3 h-3" />
+                </span>
+              </button>
               <input
-                id="input-profile-name"
-                type="text"
-                required
-                placeholder="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-hidden"
+                ref={photoInputRef}
+                id="input-profile-photo"
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="hidden"
               />
+            </div>
+
+            <div className="grow space-y-2">
+              <div>
+                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Name
+                </label>
+                <input
+                  id="input-profile-name"
+                  type="text"
+                  required
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-hidden"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  id="btn-upload-profile-photo"
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={isProcessingPhoto}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="w-3 h-3" />
+                  <span>{isProcessingPhoto ? 'Processing...' : avatarUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                </button>
+                {avatarUrl && (
+                  <button
+                    id="btn-remove-profile-photo"
+                    type="button"
+                    onClick={() => {
+                      setAvatarUrl(undefined);
+                      setPhotoError(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                    <span>Remove Photo</span>
+                  </button>
+                )}
+              </div>
+
+              {photoError && (
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                  {photoError}
+                </p>
+              )}
             </div>
           </div>
 
           {/* Avatar Color Picker */}
-          <div>
-            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-              Color
-            </label>
+          <div className={avatarUrl ? 'opacity-65' : ''}>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+                Color
+              </label>
+              {avatarUrl && (
+                <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                  Fallback when no photo is set
+                </span>
+              )}
+            </div>
             <div className="flex items-center gap-2 flex-wrap">
               {AVAILABLE_COLORS.map((c) => (
                 <button
@@ -191,7 +285,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
 
           {/* Avatar Icon Picker */}
-          <div>
+          <div className={avatarUrl ? 'opacity-65' : ''}>
             <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
               Icon
             </label>

@@ -198,6 +198,8 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({
                     <div className="flex items-center gap-2.5">
                       <AvatarIcon
                         iconName={p.avatarIcon}
+                        avatarUrl={p.avatarUrl}
+                        alt={p.name}
                         colorClass={p.avatarColor}
                         className="w-9 h-9"
                         size={16}

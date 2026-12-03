@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   User, Heart, Zap, Smile, Star, Flame, Dumbbell, 
   Activity, Compass, Shield, Sparkles, Trophy 
@@ -6,6 +6,8 @@ import {
 
 interface AvatarIconProps {
   iconName: string;
+  avatarUrl?: string;
+  alt?: string;
   className?: string;
   colorClass?: string;
   size?: number;
@@ -39,12 +41,35 @@ export const AVAILABLE_COLORS = [
 
 export const AvatarIcon: React.FC<AvatarIconProps> = ({ 
   iconName, 
+  avatarUrl,
+  alt = 'Profile picture',
   className = 'w-5 h-5', 
   colorClass = 'bg-emerald-600',
   size 
 }) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
+
   const matched = AVAILABLE_ICONS.find(i => i.name.toLowerCase() === iconName.toLowerCase()) || AVAILABLE_ICONS[0];
   const IconComponent = matched.icon;
+
+  if (avatarUrl && !imgError) {
+    return (
+      <div 
+        className={`rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm ring-1 ring-black/10 dark:ring-white/15 ${colorClass} ${className}`}
+      >
+        <img
+          src={avatarUrl}
+          alt={alt}
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
 
   return (
     <div 

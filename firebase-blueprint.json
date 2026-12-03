@@ -7,6 +7,7 @@
         "relationship": { "type": "string" },
         "avatarColor": { "type": "string" },
         "avatarIcon": { "type": "string" },
+        "avatarUrl": { "type": "string" },
         "preferredUnit": { "type": "string" },
         "heightCm": { "type": "number" },
         "startingWeightLbs": { "type": "number" },
