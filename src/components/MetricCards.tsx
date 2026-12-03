@@ -29,6 +29,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
   const current = convertWeight(stats.currentWeightLbs, unit);
   const changeVsLastLog = convertWeight(stats.changeVsLastLogLbs, unit);
   const minWeight = convertWeight(stats.minWeightLbs, unit);
+  const maxWeight = convertWeight(stats.maxWeightLbs, unit);
 
   // In-card quick record log state
   const [cardWeight, setCardWeight] = useState<string>('');
@@ -376,10 +377,22 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
             </span>
           </div>
 
-          <div className="text-xs text-slate-600 dark:text-slate-400">
-            <span>Range: </span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {Number(minWeight.toFixed(2))} – {Number(convertWeight(stats.maxWeightLbs, unit).toFixed(2))} {unit}
+          <div
+            className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5"
+            title="Lowest and highest recorded weight"
+          >
+            <span>
+              Lowest:{' '}
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                {Number(minWeight.toFixed(2))} {unit}
+              </span>
+            </span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">•</span>
+            <span>
+              Highest:{' '}
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                {Number(maxWeight.toFixed(2))} {unit}
+              </span>
             </span>
           </div>
         </div>
