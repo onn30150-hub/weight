@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { FamilyMemberProfile, WeightUnit } from '../types';
 import { AVAILABLE_COLORS, AVAILABLE_ICONS, AvatarIcon } from './AvatarIcon';
+import { AvatarPreviewModal } from './AvatarPreviewModal';
 import { convertWeight, kgToLbs } from '../utils/calculations';
 import { processAvatarImage } from '../utils/avatarImage';
 import { ModernScale } from './ModernScale';
@@ -40,6 +41,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [isPhotoPreviewOpen, setIsPhotoPreviewOpen] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [startingWeightStr, setStartingWeightStr] = useState('180');
   const [heightCmStr, setHeightCmStr] = useState('175');
@@ -53,6 +55,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       setCurrentDateStr(today);
       setPhotoError(null);
       setIsProcessingPhoto(false);
+      setIsPhotoPreviewOpen(false);
 
       if (editingProfile) {
         setName(editingProfile.name);
@@ -178,10 +181,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 id="btn-avatar-preview-upload"
                 type="button"
-                onClick={() => photoInputRef.current?.click()}
+                onClick={() => {
+                  if (avatarUrl) {
+                    setIsPhotoPreviewOpen(true);
+                  } else {
+                    photoInputRef.current?.click();
+                  }
+                }}
                 disabled={isProcessingPhoto}
-                title="Upload profile picture"
-                className="relative group rounded-full focus:outline-hidden focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                title={avatarUrl ? 'View profile picture' : 'Upload profile picture'}
+                aria-label={avatarUrl ? 'View profile picture' : 'Upload profile picture'}
+                className="relative group rounded-full focus:outline-hidden focus:ring-2 focus:ring-emerald-500/40 cursor-pointer block"
               >
                 <AvatarIcon
                   iconName={avatarIcon}
@@ -191,9 +201,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   className="w-14 h-14"
                   size={24}
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-slate-900 dark:bg-emerald-600 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                  <Camera className="w-3 h-3" />
-                </span>
+              </button>
+              <button
+                id="btn-avatar-camera-upload"
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={isProcessingPhoto}
+                title={avatarUrl ? 'Change profile picture' : 'Upload profile picture'}
+                aria-label={avatarUrl ? 'Change profile picture' : 'Upload profile picture'}
+                className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-slate-900 dark:bg-emerald-600 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-xs hover:scale-105 transition-transform cursor-pointer"
+              >
+                <Camera className="w-3 h-3" />
               </button>
               <input
                 ref={photoInputRef}
@@ -451,6 +469,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         </form>
       </div>
+
+      <AvatarPreviewModal
+        isOpen={isPhotoPreviewOpen}
+        imageUrl={avatarUrl}
+        name={name || 'Profile Picture'}
+        onClose={() => setIsPhotoPreviewOpen(false)}
+      />
     </div>
   );
 };

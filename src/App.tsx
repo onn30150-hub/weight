@@ -19,6 +19,7 @@ import { INITIAL_PROFILES, INITIAL_ENTRIES } from './data/seedData';
 import { calculateStats, formatWeight, formatDateToMMDDYYYY } from './utils/calculations';
 import { ModernScale } from './components/ModernScale';
 import { AvatarIcon } from './components/AvatarIcon';
+import { AvatarPreviewModal } from './components/AvatarPreviewModal';
 import { Flame, Pencil } from 'lucide-react';
 import {
   subscribeToProfiles,
@@ -134,6 +135,7 @@ export default function App() {
 
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isAvatarPreviewOpen, setIsAvatarPreviewOpen] = useState(false);
 
   // Sync to localStorage
   useEffect(() => {
@@ -447,18 +449,38 @@ export default function App() {
                   <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-2xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
                       <div className="relative shrink-0">
-                        <AvatarIcon
-                          iconName={activeProfile.avatarIcon}
-                          avatarUrl={activeProfile.avatarUrl}
-                          alt={activeProfile.name}
-                          colorClass={activeProfile.avatarColor}
-                          className="w-12 h-12 sm:w-14 sm:h-14"
-                          size={24}
-                        />
+                        {activeProfile.avatarUrl ? (
+                          <button
+                            id="btn-view-profile-picture"
+                            type="button"
+                            onClick={() => setIsAvatarPreviewOpen(true)}
+                            title={`View ${activeProfile.name}'s profile picture`}
+                            aria-label={`View ${activeProfile.name}'s profile picture`}
+                            className="block rounded-full focus:outline-hidden focus:ring-2 focus:ring-emerald-500/50 hover:scale-105 transition-transform cursor-pointer"
+                          >
+                            <AvatarIcon
+                              iconName={activeProfile.avatarIcon}
+                              avatarUrl={activeProfile.avatarUrl}
+                              alt={activeProfile.name}
+                              colorClass={activeProfile.avatarColor}
+                              className="w-12 h-12 sm:w-14 sm:h-14"
+                              size={24}
+                            />
+                          </button>
+                        ) : (
+                          <AvatarIcon
+                            iconName={activeProfile.avatarIcon}
+                            avatarUrl={activeProfile.avatarUrl}
+                            alt={activeProfile.name}
+                            colorClass={activeProfile.avatarColor}
+                            className="w-12 h-12 sm:w-14 sm:h-14"
+                            size={24}
+                          />
+                        )}
                         {activeStats.streakDays > 0 && (
                           <span
                             title={`${activeStats.streakDays} day logging streak`}
-                            className="absolute -bottom-1 -right-1 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-white dark:ring-slate-900 flex items-center gap-0.5 shadow-2xs"
+                            className="pointer-events-none absolute -bottom-1 -right-1 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-white dark:ring-slate-900 flex items-center gap-0.5 shadow-2xs"
                           >
                             <Flame className="w-2.5 h-2.5 fill-white" />
                             {activeStats.streakDays}d
@@ -643,6 +665,13 @@ export default function App() {
         onResetData={handleResetData}
         onForceSyncToCloud={handleForceSyncToCloud}
         syncStatus={syncStatus}
+      />
+
+      <AvatarPreviewModal
+        isOpen={isAvatarPreviewOpen}
+        imageUrl={activeProfile?.avatarUrl}
+        name={activeProfile?.name}
+        onClose={() => setIsAvatarPreviewOpen(false)}
       />
 
     </div>

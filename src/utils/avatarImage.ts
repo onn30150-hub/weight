@@ -25,7 +25,7 @@ export async function processAvatarImage(file: File): Promise<string> {
       throw new Error('Invalid image dimensions.');
     }
 
-    const targetSize = 160;
+    const targetSize = 320;
     const canvas = document.createElement('canvas');
     canvas.width = targetSize;
     canvas.height = targetSize;
